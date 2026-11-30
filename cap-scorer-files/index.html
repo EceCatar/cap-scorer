@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0c1630" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Score prototypes, games and simulators with the CaP plausibility questionnaire.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -16,14 +16,14 @@
 <style>
 /* VOICE: calm lab instrument for designers, one clear task per screen.
    IDEA: a guided scoring session, start, data, check, results, like filling a scoring sheet in order.
-   PICTURE: the overlapping EP and IP circles of the logo on the start screen; the design space plot on results.
-   COLOUR and TYPE: white, ink #101418, slate #8fa3b8 for EP, yellow #ffd84a for the overlap and the top result. Manrope.
+   PICTURE: the C gauge logo (CaP) on the start screen; the design space plot on results.
+   COLOUR and TYPE: white, navy #12224a, sky #cfe4ff from the logo, bright blue #3d7bff for the top result. Manrope.
    LAYOUT: top bar with logo and stepper, one centred step at a time, sticky action bar at the bottom on phones. */
 @font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(manrope-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(manrope-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(manrope-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(manrope-latin-800-normal.woff2) format('woff2')}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#262d34);--panel:light-dark(#f4f6f8,#171d23);--ep:#8fa3b8;--y:#ffd84a;--yi:#101418;--dot:light-dark(#101418,#eef1f4);--ok:light-dark(#1f7a4d,#5fd39a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1630);--ink:light-dark(#12224a,#e8f0ff);--mute:light-dark(#56627a,#9aa9c6);--line:light-dark(#dfe6f0,#24325a);--panel:light-dark(#f2f6fc,#15213f);--ep:#a9cbf5;--y:#cfe4ff;--yi:#12224a;--hot:#3d7bff;--dot:light-dark(#12224a,#e8f0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -57,7 +57,7 @@ button.b,label.b{font:700 16px Manrope,sans-serif;min-height:50px;padding:0 22px
 button.b.g,label.b.g{background:transparent;color:var(--ink);border-color:var(--line)}
 button.b:hover{filter:brightness(1.12)}button.b.g:hover,label.b.g:hover{border-color:var(--ink)}
 button.b:disabled{opacity:.35;cursor:not-allowed}
-button:focus-visible,select:focus-visible,label.b:focus-within,.drop:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button:focus-visible,select:focus-visible,label.b:focus-within,.drop:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .drop{display:grid;place-items:center;text-align:center;gap:10px;border:2px dashed var(--line);border-radius:20px;padding:clamp(32px,6vw,64px) 20px;margin:24px 0;cursor:pointer;background:var(--panel);transition:border-color .15s,background .15s}
 .drop.drag,.drop:hover{border-color:var(--ink)}
 .drop svg{width:56px;height:56px}
@@ -74,7 +74,7 @@ button:focus-visible,select:focus-visible,label.b:focus-within,.drop:focus-visib
 .kpi span{font-size:14px;color:var(--mute)}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin:10px 0 4px}
 .chip{border-radius:8px;padding:6px 4px;text-align:center;font-size:13px;font-weight:700;background:var(--panel);color:var(--mute);border:1px solid var(--line)}
-.chip.ep.has{background:var(--ep);color:#101418;border-color:var(--ep)}
+.chip.ep.has{background:var(--ep);color:#12224a;border-color:var(--ep)}
 .chip.ip.has{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip small{display:block;font-weight:600;font-size:11px;opacity:.8}
 .settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px}
@@ -108,7 +108,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
 .actbar .in{max-width:1120px;margin:0 auto;display:flex;gap:10px;justify-content:space-between;align-items:center}
 .actbar .hint{font-size:14px;color:var(--mute)}
 .actbar[hidden]{display:none}
-.numnote{display:none}@media(max-width:520px){.numnote{display:inline}}
+.numnote{display:none}
 .inst{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-top:18px}
 .inst[hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
@@ -151,7 +151,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
       <p class="note" style="margin-top:14px">Your data stays on your device. Nothing is uploaded.</p>
       <div class="inst" id="inst" hidden><button class="b g" id="instbtn" hidden>Install app</button><span id="insthint"></span></div>
     </div>
-    <svg class="art" id="art" viewBox="0 0 400 400" role="img" aria-label="Two overlapping circles, external and internal plausibility"></svg>
+    <svg class="art" id="art" viewBox="0 0 100 100" role="img" aria-label="CaP scorer logo"></svg>
   </div>
 </section>
 
@@ -197,7 +197,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
   <div class="kpis" id="kpis"></div>
   <div class="msg" id="checkmsg"></div>
   <h3 style="margin-top:22px">Items found</h3>
-  <p class="note">Number of ratings per item. Slate items form External Plausibility (EP), dark items form Internal Plausibility (IP).</p>
+  <p class="note">Number of ratings per item. Light blue items form External Plausibility (EP), dark items form Internal Plausibility (IP).</p>
   <div class="chips" id="chips"></div>
   <details open id="mapbox" style="margin-top:18px">
     <summary>Columns and response scale</summary>
@@ -472,15 +472,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const VIEWS = ['start', 'data', 'check', 'results'];
 let parsed = null, fileName = '', isSample = false, prep = null, res = null, rankBy = 'overall', hover = null, view = 'start';
 
-// logo + hero art
-const mark = (s, cx, cy) => { const r = 21 * s, dx = 10.5 * s, dy = 6.5 * s, g = 2.6 * s, ax = cx - dx, ay = cy + dy, bx = cx + dx, by = cy - dy, id = 'c' + Math.round(s * 100);
-  return `<defs><clipPath id="${id}a"><circle cx="${ax}" cy="${ay}" r="${r}"/></clipPath><clipPath id="${id}b"><circle cx="${bx}" cy="${by}" r="${r}"/></clipPath></defs>
-  <circle cx="${ax}" cy="${ay}" r="${r}" fill="#8fa3b8"/><circle cx="${bx}" cy="${by}" r="${r}" fill="#eef1f4" stroke="#101418" stroke-width="${g}"/>
-  <circle cx="${bx}" cy="${by}" r="${r - g / 2}" fill="#ffd84a" clip-path="url(#${id}a)"/><circle cx="${ax}" cy="${ay}" r="${r}" fill="none" stroke="#101418" stroke-width="${g}" clip-path="url(#${id}b)"/>
-  <circle cx="${cx}" cy="${cy}" r="${3.4 * s}" fill="#101418"/>`; };
-$('logo').innerHTML = `<rect width="100" height="100" rx="23" fill="#101418"/>` + mark(1, 50, 50);
-$('art').innerHTML = `<rect x="10" y="10" width="380" height="380" rx="88" fill="#101418"/>` + mark(4, 200, 200) +
-  `<text x="96" y="352" font-size="22" font-weight="800" fill="#8fa3b8" font-family="Manrope,sans-serif">EP</text><text x="276" y="74" font-size="22" font-weight="800" fill="#eef1f4" font-family="Manrope,sans-serif">IP</text>`;
+// logo + hero art: a big C that fills like a score gauge, with aP inside
+const MARK = `<path d="M76.05 28.15 A34.00 34.00 0 1 0 76.05 71.85" fill="none" stroke="#a9cbf5" stroke-width="9.00" stroke-linecap="round"/><path d="M28.15 23.95 A34.00 34.00 0 1 0 76.05 71.85" fill="none" stroke="#12224a" stroke-width="9.00" stroke-linecap="round"/><circle cx="76.05" cy="28.15" r="5.00" fill="#12224a"/><text x="53.00" y="59.00" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="25.00" letter-spacing="-0.5" fill="#12224a">aP</text>`;
+$('logo').innerHTML = `<rect width="100" height="100" rx="23" fill="#cfe4ff"/>` + MARK;
+$('art').setAttribute('viewBox', '0 0 100 100');
+$('art').innerHTML = `<rect x="2" y="2" width="96" height="96" rx="22" fill="#cfe4ff"/>` + MARK;
 
 function sampleCSV() {
   let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -646,9 +642,9 @@ function draw() {
   const placed = pts.map(x => { const cx = X(x.ep.score), cy = Y(x.ip.score); return [cx - 7, cy - 7, cx + 7, cy + 7]; });
   for (const x of pts) {
     const cx = X(x.ep.score), cy = Y(x.ip.score), on = x.c === hover, isTop = x === top;
-    g += `<g data-c="${esc(x.c)}" style="cursor:pointer" opacity="${hover && !on ? .35 : 1}"><line x1="${X(x.ep.lo)}" x2="${X(x.ep.hi)}" y1="${cy}" y2="${cy}" stroke="var(--dot)" stroke-width="1.5" opacity=".45"/><line x1="${cx}" x2="${cx}" y1="${Y(x.ip.lo)}" y2="${Y(x.ip.hi)}" stroke="var(--dot)" stroke-width="1.5" opacity=".45"/><circle cx="${cx}" cy="${cy}" r="${on ? 8 : 6.5}" fill="${isTop ? 'var(--y)' : 'var(--dot)'}" stroke="${isTop ? '#101418' : 'var(--bg)'}" stroke-width="2"/>`;
-    if (small) { const k = order.indexOf(x.c) + 1;
-      g += `<circle cx="${cx}" cy="${cy}" r="10" fill="${isTop ? 'var(--y)' : 'var(--dot)'}" stroke="var(--bg)" stroke-width="2"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${isTop ? '#101418' : 'var(--bg)'}">${k}</text></g>`; continue; }
+    g += `<g data-c="${esc(x.c)}" style="cursor:pointer" opacity="${hover && !on ? .35 : 1}"><line x1="${X(x.ep.lo)}" x2="${X(x.ep.hi)}" y1="${cy}" y2="${cy}" stroke="var(--dot)" stroke-width="1.5" opacity=".45"/><line x1="${cx}" x2="${cx}" y1="${Y(x.ip.lo)}" y2="${Y(x.ip.hi)}" stroke="var(--dot)" stroke-width="1.5" opacity=".45"/><circle cx="${cx}" cy="${cy}" r="${on ? 8 : 6.5}" fill="${isTop ? 'var(--hot)' : 'var(--dot)'}" stroke="var(--bg)" stroke-width="2"/>`;
+    if (W < 420) { const k = order.indexOf(x.c) + 1;
+      g += `<circle cx="${cx}" cy="${cy}" r="10" fill="${isTop ? 'var(--hot)' : 'var(--dot)'}" stroke="var(--bg)" stroke-width="2"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${isTop ? '#ffffff' : 'var(--bg)'}">${k}</text></g>`; continue; }
     const lab = x.c, lw = lab.length * 7 + 4;
     let lx = cx + 10, ly = cy - 8, anchor = 'start', ok = false;
     const box = () => anchor === 'start' ? [lx, ly - 11, lx + lw, ly + 3] : [lx - lw, ly - 11, lx, ly + 3];
@@ -663,6 +659,7 @@ function draw() {
     g += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="12.5" font-weight="${on || isTop ? 700 : 600}" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(lab)}</text></g>`;
   }
   s.innerHTML = g;
+  document.querySelector('.numnote').style.display = W < 420 ? 'inline' : 'none';
 }
 const ro = new ResizeObserver(draw); ro.observe($('fig'));
 function setHover(c) { if (hover === c) return; hover = c; draw(); table(); }
@@ -692,7 +689,7 @@ async function save(filename, data) {
 }
 function plotSVG() {
   const s = $('plot'), cs = getComputedStyle(document.documentElement); let t = s.innerHTML;
-  for (const v of ['--line', '--mute', '--ink', '--dot', '--bg', '--y']) t = t.split(`var(${v})`).join(cs.getPropertyValue(v).trim() || '#101418');
+  for (const v of ['--line', '--mute', '--ink', '--dot', '--bg', '--y', '--hot']) t = t.split(`var(${v})`).join(cs.getPropertyValue(v).trim() || '#12224a');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${s.clientWidth}" height="${s.clientHeight}" font-family="Manrope, Arial, sans-serif"><rect width="100%" height="100%" fill="${cs.getPropertyValue('--bg').trim() || '#fff'}"/>${t}</svg>`;
 }
 $('dlcsv').addEventListener('click', () => res && save('cap_scores.csv', resultsCSV()));
