@@ -72,11 +72,13 @@ button:focus-visible,select:focus-visible,label.b:focus-within,.drop:focus-visib
 .kpi{background:var(--panel);border-radius:14px;padding:14px 16px}
 .kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}
 .kpi span{font-size:14px;color:var(--mute)}
-.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin:10px 0 4px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin:10px 0 4px}
 .chip{border-radius:8px;padding:6px 4px;text-align:center;font-size:13px;font-weight:700;background:var(--panel);color:var(--mute);border:1px solid var(--line)}
 .chip.ep.has{background:var(--ep);color:#12224a;border-color:var(--ep)}
 .chip.ip.has{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip small{display:block;font-weight:600;font-size:11px;opacity:.8}
+.help{font-size:13px;color:var(--mute);margin:6px 0 0;line-height:1.4}
+.chiphead{font-size:13px;font-weight:700;color:var(--mute);margin-top:12px}
 .settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px}
 label.l{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
 select,input[type=number]{width:100%;font:16px Manrope,sans-serif;min-height:46px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -197,17 +199,20 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
   <div class="kpis" id="kpis"></div>
   <div class="msg" id="checkmsg"></div>
   <h3 style="margin-top:22px">Items found</h3>
-  <p class="note">Number of ratings per item. Light blue items form External Plausibility (EP), dark items form Internal Plausibility (IP).</p>
-  <div class="chips" id="chips"></div>
+  <p class="note" id="chipnote"></p>
+  <div class="chiphead">External plausibility (EP), 17 items</div>
+  <div class="chips" id="chips-ep"></div>
+  <div class="chiphead">Internal plausibility (IP), 8 items</div>
+  <div class="chips" id="chips-ip"></div>
   <details open id="mapbox" style="margin-top:18px">
     <summary>Columns and response scale</summary>
     <div class="settings">
-      <div><label class="l" for="fmt">Layout</label><select id="fmt"><option value="wide">Wide: one row per participant and design</option><option value="long">Long: one row per rating</option></select></div>
-      <div><label class="l" for="cp">Participant column</label><select id="cp"></select></div>
-      <div><label class="l" for="cc">Design / condition column</label><select id="cc"></select></div>
-      <div><label class="l" for="cs">Data source column (optional)</label><select id="cs"></select></div>
-      <div class="lg"><label class="l" for="ci">Item column</label><select id="ci"></select></div>
-      <div class="lg"><label class="l" for="cr">Rating column</label><select id="cr"></select></div>
+      <div><label class="l" for="fmt">Layout</label><select id="fmt"><option value="wide">Wide: one row per participant and design</option><option value="long">Long: one row per rating</option></select><p class="help">Detected from your file. Wide has a column per item.</p></div>
+      <div><label class="l" for="cp">Who answered</label><select id="cp"></select><p class="help">The column with participant IDs, like P01.</p></div>
+      <div><label class="l" for="cc">Which design was rated</label><select id="cc"></select><p class="help">The column with design names, like Prototype A. Scores are given per design.</p></div>
+      <div><label class="l" for="cs">Data source (optional)</label><select id="cs"></select><p class="help">Only when you merge studies, for example a lab and an online sample. Otherwise leave on None.</p></div>
+      <div class="lg"><label class="l" for="ci">Item column</label><select id="ci"></select><p class="help">The column with item codes, like EP01.</p></div>
+      <div class="lg"><label class="l" for="cr">Rating column</label><select id="cr"></select><p class="help">The column with the answers, like 72.</p></div>
       <div><label class="l" for="sc">Response scale</label><select id="sc"><option value="0,100">Slider 0 to 100</option><option value="1,7">Likert 1 to 7</option><option value="1,5">Likert 1 to 5</option><option value="custom">Custom range</option></select></div>
       <div class="cus"><label class="l" for="lo">Scale minimum</label><input type="number" id="lo" value="0"></div>
       <div class="cus"><label class="l" for="hi">Scale maximum</label><input type="number" id="hi" value="100"></div>
@@ -529,9 +534,10 @@ $('trysample').addEventListener('click', useSample); $('trysample2').addEventLis
 // ---------- loading ----------
 function fillSelects() {
   const h = parsed.header, g = CAP.guess(h);
-  const opts = (sel, val, optional) => { $(sel).innerHTML = (optional ? '<option value="">None</option>' : '') + h.map(c => `<option${c === val ? ' selected' : ''}>${esc(c)}</option>`).join(''); };
+  const meta = h.filter(c => !CAP.normItem(c)), list = meta.length ? meta : h;
+  const opts = (sel, val, optional, all) => { $(sel).innerHTML = (optional ? '<option value="">None</option>' : '') + (all ? h : list).map(c => `<option${c === val ? ' selected' : ''}>${esc(c)}</option>`).join(''); };
   $('fmt').value = g.format;
-  opts('cp', g.participant || h[0]); opts('cc', g.condition || h[1] || h[0]); opts('cs', g.source, true);
+  opts('cp', g.participant || list[0]); opts('cc', g.condition || list[1] || list[0]); opts('cs', g.source, true);
   opts('ci', g.item || h[2] || h[0]); opts('cr', g.rating || h[3] || h[0]);
   if (!g.source) $('cs').value = '';
   syncFmt();
@@ -565,16 +571,29 @@ function check() {
     $('kpis').innerHTML = [[obs.length, 'ratings'], [np, 'participants'], [nc, 'designs'], [new Set(obs.map(o => o.i)).size + ' / 25', 'items']]
       .map(([b, s]) => `<div class="kpi"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
     const cnt = {}; obs.forEach(o => cnt[o.i] = (cnt[o.i] || 0) + 1);
-    $('chips').innerHTML = CAP.ALL.map(i => `<div class="chip ${i.slice(0, 2).toLowerCase()} ${cnt[i] ? 'has' : ''}">${i}<small>${cnt[i] || 0}</small></div>`).join('');
+    const pairs = new Set(obs.map(o => o.p + '\u0001' + o.c)).size;
+    const chip = i => `<div class="chip ${i.slice(0, 2).toLowerCase()} ${cnt[i] ? 'has' : ''}" title="${i}: answered in ${cnt[i] || 0} of ${pairs} design ratings">${i}<small>${cnt[i] || 0} / ${pairs}</small></div>`;
+    $('chips-ep').innerHTML = CAP.EP.map(chip).join(''); $('chips-ip').innerHTML = CAP.IP.map(chip).join('');
+    $('chipnote').textContent = `How often each item was answered. ${pairs} design ratings in total (one person rating one design counts once), so ${pairs} / ${pairs} means nobody skipped that item.`;
     if (skipped.outOfRange) notes.push(`${skipped.outOfRange} values outside ${lo} to ${hi} count as missing. If that is a lot, check the response scale below.`);
-    if (skipped.dropped.size) notes.push(`Skipped ${[...skipped.dropped].join(', ')} (not in the 25-item scale).`);
     const miss = CAP.ALL.filter(i => !cnt[i]); if (miss.length && miss.length < 25) notes.push(`No ratings for ${miss.join(', ')}.`);
     if (map.source) { const ns = new Set(obs.map(o => o.s)).size; if (ns > 1) notes.push(`Scores will be adjusted for ${ns} data sources.`); }
-    if (obs.length < 20) throw new Error('Too few usable ratings found. Check the columns and the response scale below.');
+    const itemCols = parsed.header.filter(h => CAP.normItem(h));
+    if (map.participant && map.participant === map.condition) throw new Error('"Who answered" and "Which design was rated" point to the same column. Pick two different columns.');
+    if (map.format === 'long' && itemCols.length >= 3)
+      throw new Error(`This file has one column per item (${itemCols.slice(0, 3).join(', ')} and so on), so it is in wide layout. Switch Layout back to Wide.`);
+    if (map.format === 'wide' && itemCols.length < 3)
+      throw new Error('No item columns like EP01 or IP18 were found. If your file has one row per rating, choose Long as layout and pick the item and rating columns.');
+    if (map.format === 'long') {
+      const ii = parsed.header.indexOf(map.item);
+      const codes = parsed.rows.filter(r => CAP.normItem(r[ii])).length;
+      if (!codes) throw new Error(`The item column "${map.item}" contains no CaP item codes like EP01. Pick the column that holds the item names.`);
+    }
+    if (obs.length < 20) throw new Error(`Only ${obs.length} usable ratings were found. Most values fall outside the response scale (${lo} to ${hi}). Check that the scale below matches your data.`);
     if (nc < 2) throw new Error('At least two designs are needed to compare scores. Check the design column below.');
     prep.error = null;
-  } catch (e) { prep.error = e.message; notes.unshift(e.message);
-    if (!prep.obs) { $('kpis').innerHTML = ''; $('chips').innerHTML = ''; } $('mapbox').open = true; }
+  } catch (e) { prep.error = e.message; notes.length = 0; notes.push(e.message);
+    if (!prep.obs || !prep.obs.length) { $('kpis').innerHTML = ''; $('chips-ep').innerHTML = ''; $('chips-ip').innerHTML = ''; $('chipnote').textContent = ''; } $('mapbox').open = true; }
   $('fname').textContent = isSample ? 'Sample data (simulated): 36 people rated 3 of 6 designs each.' : fileName;
   const m = $('checkmsg'); m.textContent = notes.join(' '); m.classList.toggle('err', !!prep.error);
   if (!prep.error && !notes.length) m.textContent = 'All set. The columns and scale were detected automatically; change them below if something looks off.';
