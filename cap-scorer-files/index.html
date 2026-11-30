@@ -12,145 +12,248 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CaP scorer">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>CaP scorer</title>
 <style>
-/* VOICE: a calm lab instrument, precise and quiet, for designers testing prototypes.
-   IDEA: the EP x IP design space map from the CaP paper, read like a scoring sheet.
-   PICTURE: the live design space plot with interval crosshairs, beside the ranking.
-   COLOUR and TYPE: white, ink #101418, slate; one yellow slab behind the top score. Manrope.
-   LAYOUT: data bar, then plot and ranking, then settings, then method notes. */
-@font-face{font-family:Manrope;font-style:normal;font-weight:400;font-display:swap;src:url(manrope-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:Manrope;font-style:normal;font-weight:600;font-display:swap;src:url(manrope-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:Manrope;font-style:normal;font-weight:700;font-display:swap;src:url(manrope-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:Manrope;font-style:normal;font-weight:800;font-display:swap;src:url(manrope-latin-800-normal.woff2) format('woff2')}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#262d34);--panel:light-dark(#f5f7f9,#171d23);--y:#ffd84a;--yi:#101418;--dot:light-dark(#101418,#eef1f4)}
+/* VOICE: calm lab instrument for designers, one clear task per screen.
+   IDEA: a guided scoring session, start, data, check, results, like filling a scoring sheet in order.
+   PICTURE: the overlapping EP and IP circles of the logo on the start screen; the design space plot on results.
+   COLOUR and TYPE: white, ink #101418, slate #8fa3b8 for EP, yellow #ffd84a for the overlap and the top result. Manrope.
+   LAYOUT: top bar with logo and stepper, one centred step at a time, sticky action bar at the bottom on phones. */
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(manrope-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(manrope-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(manrope-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(manrope-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#262d34);--panel:light-dark(#f4f6f8,#171d23);--ep:#8fa3b8;--y:#ffd84a;--yi:#101418;--dot:light-dark(#101418,#eef1f4);--ok:light-dark(#1f7a4d,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.inst{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;font-size:14px;color:var(--mute)}.inst[hidden]{display:none}
-.top-row{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
-h2{font-size:22px;margin:0 0 12px;font-weight:700}
-p{margin:0 0 12px;max-width:68ch}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.topin{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px max(4vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none;flex:none}
+.brand svg{width:34px;height:34px}
+.steps{display:flex;gap:4px;margin-left:auto;list-style:none;padding:0;margin-block:0}
+.steps button{background:none;border:0;color:var(--mute);font:600 14px Manrope,sans-serif;display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:40px;border-radius:999px;cursor:pointer}
+.steps button:disabled{cursor:default;opacity:.5}
+.steps .n{width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:12px;font-weight:800}
+.steps .on{color:var(--ink);background:var(--panel)}.steps .on .n{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps .done .n{background:var(--y);color:var(--yi);border-color:var(--y)}
+main{max-width:1120px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,16px) 120px}
+.view{display:none}.view.on{display:block;animation:in .28s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h3{font-size:17px;margin:0 0 8px;font-weight:700}
+p{margin:0 0 12px;max-width:62ch}
 .lede{color:var(--mute);font-size:17px}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px;padding:14px;border:1.5px dashed var(--line);border-radius:12px}
-.bar.drag{border-color:var(--ink);background:var(--panel)}
-.status{flex:1 1 260px;font-size:15px}
-.status b{font-weight:700}
-button,.btn{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-button:hover{filter:brightness(1.15)}button.ghost:hover{border-color:var(--ink)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
-.fig{position:relative;aspect-ratio:1/0.92;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.tabs button{min-height:36px;padding:0 12px;font-size:14px}
-.tabs button[aria-pressed=false]{background:transparent;color:var(--ink);border-color:var(--line)}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1.5px solid var(--ink)}
-td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.hl td{background:var(--panel)}
-.ci{display:block;font-size:13px;color:var(--mute);white-space:nowrap}
-.meter{height:6px;background:var(--line);border-radius:3px;margin-top:6px}.meter i{display:block;height:100%;background:var(--ink);border-radius:3px}
-.top .sc{background:var(--y);color:var(--yi);padding:1px 6px;border-radius:4px;font-weight:800}
-.rk{font-weight:800;width:2.2em}
-.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;background:var(--panel);border-radius:14px;padding:20px}
-label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
-select,input[type=number]{width:100%;font:16px Manrope,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .note{font-size:14px;color:var(--mute)}
-.warn{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--panel)}
-.warn:empty{display:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center;min-height:min(560px,70vh)}
+.hero .art{aspect-ratio:1;max-width:420px;width:100%;justify-self:center}
+.facts{display:grid;gap:14px;margin:26px 0 30px;padding:0;list-style:none}
+.facts li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
+.facts i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;background:var(--panel)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b,label.b{font:700 16px Manrope,sans-serif;min-height:50px;padding:0 22px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.b.g,label.b.g{background:transparent;color:var(--ink);border-color:var(--line)}
+button.b:hover{filter:brightness(1.12)}button.b.g:hover,label.b.g:hover{border-color:var(--ink)}
+button.b:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,select:focus-visible,label.b:focus-within,.drop:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.drop{display:grid;place-items:center;text-align:center;gap:10px;border:2px dashed var(--line);border-radius:20px;padding:clamp(32px,6vw,64px) 20px;margin:24px 0;cursor:pointer;background:var(--panel);transition:border-color .15s,background .15s}
+.drop.drag,.drop:hover{border-color:var(--ink)}
+.drop svg{width:56px;height:56px}
+.drop strong{font-size:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px}
+.mini{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.mini td,.mini th{border:1px solid var(--line);padding:4px 6px;text-align:left;white-space:nowrap}
+.mini th{background:var(--panel);font-weight:700}
+.scrollx{overflow-x:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.kpi{background:var(--panel);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.kpi span{font-size:14px;color:var(--mute)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin:10px 0 4px}
+.chip{border-radius:8px;padding:6px 4px;text-align:center;font-size:13px;font-weight:700;background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.chip.ep.has{background:var(--ep);color:#101418;border-color:var(--ep)}
+.chip.ip.has{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{display:block;font-weight:600;font-size:11px;opacity:.8}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px}
+label.l{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
+select,input[type=number]{width:100%;font:16px Manrope,sans-serif;min-height:46px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.msg{border-radius:12px;padding:12px 14px;margin:14px 0;font-size:15px;background:var(--panel)}
+.msg.err{border:1.5px solid #d4483b}.msg:empty{display:none}
 details{border-top:1px solid var(--line);padding:14px 0}
 summary{font-weight:700;cursor:pointer;min-height:32px}
 details p,details li{font-size:15px;max-width:72ch}
 code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.finding{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin:8px 0 26px}
+.big{background:var(--y);color:var(--yi);border-radius:18px;padding:14px 20px;text-align:center;min-width:132px}
+.big b{display:block;font-size:clamp(40px,7vw,56px);font-weight:800;line-height:1}
+.big span{font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.fig{position:relative;aspect-ratio:1/.92;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tabs{display:inline-flex;gap:4px;padding:4px;background:var(--panel);border-radius:12px;margin-bottom:12px}
+.tabs button{border:0;background:none;color:var(--mute);font:700 14px Manrope,sans-serif;min-height:38px;padding:0 14px;border-radius:9px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+table.rk{width:100%;border-collapse:collapse;font-size:15px}
+.rk th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1.5px solid var(--ink)}
+.rk td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rk td.n,.rk th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk tr.hl td{background:var(--panel)}
+.rk .ci{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.rk .sc{font-weight:800}.rk tr.top .sc{background:var(--y);color:var(--yi);padding:1px 6px;border-radius:4px}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:6px}.meter i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.pos{font-weight:800;width:2em}
+.actbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.actbar .in{max-width:1120px;margin:0 auto;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.actbar .hint{font-size:14px;color:var(--mute)}
+.actbar[hidden]{display:none}
+.numnote{display:none}@media(max-width:520px){.numnote{display:inline}}
+.inst{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-top:18px}
+.inst[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
-.busy{opacity:.45;transition:opacity .15s}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:860px){.hero,.grid{grid-template-columns:minmax(0,1fr)}.hero .art{max-width:260px;order:-1}.hero{min-height:0}}
+@media(max-width:700px){.steps .t{display:none}.steps button{padding:6px}.brand span{display:none}}
+@media(max-width:600px){.rk{font-size:13px}.hide-s{display:none}.finding{grid-template-columns:minmax(0,1fr)}.big{justify-self:start}.actbar .hint{display:none}.actbar .b{flex:1;justify-content:center;padding:0 12px}.rk .ci2{display:none}.rk td,.rk th{padding:8px 5px}}
 </style>
 </head>
 <body>
-<header class="band" style="padding-bottom:0"><div class="wrap">
-  <h1>CaP plausibility scorer</h1>
-  <div class="inst" id="inst" hidden><button class="ghost" id="instbtn" hidden>Install app</button><span id="insthint"></span></div>
-  <p class="lede">Score your prototypes, games or simulators on External Plausibility (EP), Internal Plausibility (IP) and overall plausibility with the CaP questionnaire. Everything runs in your browser. Your data never leaves this page.</p>
-  <div class="bar" id="drop">
-    <div class="status" id="status"></div>
-    <input type="file" id="file" accept=".csv,.tsv,.txt" hidden>
-    <button id="pick">Load CSV</button>
-    <button class="ghost" id="sample">Use sample data</button>
-    <button class="ghost dl" id="tpl">Template CSV</button>
-  </div>
-  <div class="warn" id="warn"></div>
+<header class="top"><div class="topin">
+  <a class="brand" href="#start" aria-label="CaP scorer, start">
+    <svg viewBox="0 0 100 100" aria-hidden="true" id="logo"></svg><span>CaP scorer</span>
+  </a>
+  <ol class="steps" id="steps">
+    <li><button data-v="start"><span class="n">1</span><span class="t">Start</span></button></li>
+    <li><button data-v="data"><span class="n">2</span><span class="t">Data</span></button></li>
+    <li><button data-v="check"><span class="n">3</span><span class="t">Check</span></button></li>
+    <li><button data-v="results"><span class="n">4</span><span class="t">Results</span></button></li>
+  </ol>
 </div></header>
 
-<main class="band"><div class="wrap grid">
-  <section>
-    <h2>Design space</h2>
-    <div class="fig" id="fig"><svg id="plot" role="img" aria-label="EP by IP design space plot"></svg></div>
-    <p class="note">Dots are condition scores, lines are 95% intervals. The dashed lines mark the scale midpoint (50), not an empirical cutoff.</p>
-  </section>
-  <section>
-    <h2>Ranking</h2>
-    <div class="tabs" role="group" aria-label="Rank by">
-      <button data-k="overall" aria-pressed="true">Overall</button>
-      <button data-k="ep" aria-pressed="false">EP</button>
-      <button data-k="ip" aria-pressed="false">IP</button>
+<main>
+<!-- 1 START -->
+<section class="view" id="v-start">
+  <div class="hero">
+    <div>
+      <h1>How plausible does your design feel?</h1>
+      <p class="lede">The CaP questionnaire measures how plausible people find a game, simulator or prototype. This app turns your CaP ratings into scores you can compare.</p>
+      <ul class="facts">
+        <li><i>1</i><div><b>Load your ratings.</b> A CSV from your survey tool, one row per person and design.</div></li>
+        <li><i>2</i><div><b>Check what was found.</b> Items, participants, designs and the response scale.</div></li>
+        <li><i>3</i><div><b>Get your scores.</b> External (EP), internal (IP) and overall plausibility, with 95% intervals and a design space map.</div></li>
+      </ul>
+      <div class="row">
+        <button class="b" id="go">Score my data</button>
+        <button class="b g" id="trysample">Try with sample data</button>
+      </div>
+      <p class="note" style="margin-top:14px">Your data stays on your device. Nothing is uploaded.</p>
+      <div class="inst" id="inst" hidden><button class="b g" id="instbtn" hidden>Install app</button><span id="insthint"></span></div>
     </div>
-    <div class="scroll"><table id="tbl"></table></div>
-    <div class="acts">
-      <button class="dl" id="dlcsv">Download results (CSV)</button>
-      <button class="ghost dl" id="dlsvg">Download plot (SVG)</button>
-      <button class="ghost" id="copy">Copy results</button>
-    </div>
-  </section>
-</div></main>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Your data</h2>
-  <div class="settings">
-    <div><label for="fmt">Layout</label><select id="fmt"><option value="wide">Wide: one row per participant and condition</option><option value="long">Long: one row per rating</option></select></div>
-    <div><label for="cp">Participant column</label><select id="cp"></select></div>
-    <div><label for="cc">Condition column</label><select id="cc"></select></div>
-    <div><label for="cs">Data source column (optional)</label><select id="cs"></select></div>
-    <div class="lg"><label for="ci">Item column</label><select id="ci"></select></div>
-    <div class="lg"><label for="cr">Rating column</label><select id="cr"></select></div>
-    <div><label for="sc">Response scale</label><select id="sc"><option value="0,100">Slider 0 to 100</option><option value="1,7">Likert 1 to 7</option><option value="1,5">Likert 1 to 5</option><option value="custom">Custom range</option></select></div>
-    <div class="cus"><label for="lo">Scale minimum</label><input type="number" id="lo" value="0"></div>
-    <div class="cus"><label for="hi">Scale maximum</label><input type="number" id="hi" value="100"></div>
+    <svg class="art" id="art" viewBox="0 0 400 400" role="img" aria-label="Two overlapping circles, external and internal plausibility"></svg>
   </div>
-  <p class="note" style="margin-top:12px">Item columns are found by name: EP01 to EP17, IP18 and IP20 to IP26 (EP1, ep_01 and similar spellings work too). IP19 is not part of the 25-item scale and is ignored. Empty cells, "Not applicable" answers and values outside the scale range count as missing. Participants do not have to answer every item or rate every condition.</p>
-</div></section>
+</section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-  <details>
-    <summary>How the scores are computed</summary>
-    <p>Each rating is rescaled to 0 to 1, squeezed away from the bounds with the correction by Smithson and Verkuilen (2006), and logit transformed. The tool then fits a linear mixed model with crossed random intercepts for participant, item and condition, estimated with REML, following the designometric approach of Schmettow (2021):</p>
-    <p><code>logit(rating) ~ 1 + source + (1 | participant) + (1 | item) + (1 | condition)</code></p>
-    <p>The model is fitted three times: on all 25 items (overall), on the 17 EP items and on the 8 IP items. A condition's score is the intercept plus its condition effect (the best linear unbiased predictor), transformed back to the 0 to 100 scale. Because the model pools information across participants and items, conditions with incomplete responses are not biased the way plain averages would be, and conditions with few ratings are pulled towards the mean.</p>
-    <p>The 95% intervals are the estimate plus and minus 1.96 standard errors on the logit scale, using the prediction error variance of intercept plus condition effect, then transformed back. The data source term is only added when you pick a source column with more than one value; scores are then reported at the average over sources. The estimates match <code>lme4::lmer</code> with <code>REML = TRUE</code>.</p>
-    <p>References: Catar et al., CaP questionnaire (under review). Schmettow, M. (2021). <i>New statistics for design researchers</i>. Springer. Smithson, M., &amp; Verkuilen, J. (2006). A better lemon squeezer? <i>Psychological Methods, 11</i>(1), 54 to 71.</p>
-  </details>
-  <details>
-    <summary>Preparing your CSV</summary>
+<!-- 2 DATA -->
+<section class="view" id="v-data">
+  <h2>Load your ratings</h2>
+  <p class="lede">Use a CSV file with the CaP item columns. Exports from Qualtrics, LimeSurvey, Google Forms or Excel work.</p>
+  <label class="drop" id="drop" tabindex="0">
+    <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="10" y="6" width="36" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M28 34V18m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <strong>Drop your CSV here</strong>
+    <span class="note">or tap to choose a file</span>
+    <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+  </label>
+  <div class="msg err" id="loaderr"></div>
+  <div class="two">
+    <div class="card">
+      <h3>Wide layout (most common)</h3>
+      <p class="note">One row per participant and design, one column per item.</p>
+      <div class="scrollx"><table class="mini"><tr><th>participant</th><th>condition</th><th>EP01</th><th>EP02</th><th>...</th><th>IP26</th></tr><tr><td>P01</td><td>Prototype A</td><td>72</td><td>65</td><td>...</td><td>80</td></tr><tr><td>P01</td><td>Prototype B</td><td>40</td><td></td><td>...</td><td>55</td></tr></table></div>
+    </div>
+    <div class="card">
+      <h3>Long layout</h3>
+      <p class="note">One row per single rating.</p>
+      <div class="scrollx"><table class="mini"><tr><th>participant</th><th>condition</th><th>item</th><th>rating</th></tr><tr><td>P01</td><td>Prototype A</td><td>EP01</td><td>72</td></tr><tr><td>P01</td><td>Prototype A</td><td>EP02</td><td>65</td></tr></table></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:18px"><button class="b g" id="tpl">Download template CSV</button><button class="b g" id="trysample2">Use sample data instead</button></div>
+  <details style="margin-top:22px">
+    <summary>Tips for preparing the file</summary>
     <ul>
-      <li>Wide layout: columns <code>participant</code>, <code>condition</code>, then one column per item (<code>EP01</code> ... <code>IP26</code>). Download the template above to start.</li>
-      <li>Long layout: columns <code>participant</code>, <code>condition</code>, <code>item</code>, <code>rating</code>.</li>
-      <li>Comma, semicolon and tab separated files work. With semicolons, decimal commas are read correctly.</li>
-      <li>If one person rated several conditions, keep the same participant ID across those rows. If you merge two studies whose IDs both start at 1, pick a data source column so the IDs stay separate.</li>
+      <li>Item columns: EP01 to EP17, IP18 and IP20 to IP26. Spellings like EP1 or ep_01 work too. IP19 is not part of the 25-item scale and is skipped.</li>
+      <li>People do not have to answer every item or rate every design. Leave skipped or "not applicable" answers empty.</li>
+      <li>Keep the same participant ID when one person rated several designs.</li>
+      <li>Merging two studies whose IDs both start at 1? Add a column such as <code>source</code> so IDs stay apart.</li>
     </ul>
   </details>
-</div></section>
+</section>
+
+<!-- 3 CHECK -->
+<section class="view" id="v-check">
+  <h2>Check your data</h2>
+  <p class="lede" id="fname"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="msg" id="checkmsg"></div>
+  <h3 style="margin-top:22px">Items found</h3>
+  <p class="note">Number of ratings per item. Slate items form External Plausibility (EP), dark items form Internal Plausibility (IP).</p>
+  <div class="chips" id="chips"></div>
+  <details open id="mapbox" style="margin-top:18px">
+    <summary>Columns and response scale</summary>
+    <div class="settings">
+      <div><label class="l" for="fmt">Layout</label><select id="fmt"><option value="wide">Wide: one row per participant and design</option><option value="long">Long: one row per rating</option></select></div>
+      <div><label class="l" for="cp">Participant column</label><select id="cp"></select></div>
+      <div><label class="l" for="cc">Design / condition column</label><select id="cc"></select></div>
+      <div><label class="l" for="cs">Data source column (optional)</label><select id="cs"></select></div>
+      <div class="lg"><label class="l" for="ci">Item column</label><select id="ci"></select></div>
+      <div class="lg"><label class="l" for="cr">Rating column</label><select id="cr"></select></div>
+      <div><label class="l" for="sc">Response scale</label><select id="sc"><option value="0,100">Slider 0 to 100</option><option value="1,7">Likert 1 to 7</option><option value="1,5">Likert 1 to 5</option><option value="custom">Custom range</option></select></div>
+      <div class="cus"><label class="l" for="lo">Scale minimum</label><input type="number" id="lo" value="0"></div>
+      <div class="cus"><label class="l" for="hi">Scale maximum</label><input type="number" id="hi" value="100"></div>
+    </div>
+  </details>
+</section>
+
+<!-- 4 RESULTS -->
+<section class="view" id="v-results">
+  <h2 id="rtitle">Results</h2>
+  <div class="finding" id="finding"></div>
+  <div class="grid">
+    <div>
+      <h3>Design space</h3>
+      <div class="fig" id="fig"><svg id="plot" role="img" aria-label="EP by IP design space plot"></svg></div>
+      <p class="note"><span class="numnote">Numbers match the ranking. </span>Dots are design scores, lines are 95% intervals. The dashed lines mark the scale midpoint (50), not an empirical cutoff.</p>
+    </div>
+    <div>
+      <div class="tabs" role="group" aria-label="Rank by">
+        <button data-k="overall" aria-pressed="true">Overall</button><button data-k="ep" aria-pressed="false">EP</button><button data-k="ip" aria-pressed="false">IP</button>
+      </div>
+      <div class="scrollx"><table class="rk" id="tbl"></table></div>
+      <div class="row" style="margin-top:16px">
+        <button class="b" id="dlcsv">Download scores (CSV)</button>
+        <button class="b g" id="dlsvg">Download plot (SVG)</button>
+        <button class="b g" id="copy">Copy scores</button>
+      </div>
+    </div>
+  </div>
+  <details style="margin-top:28px">
+    <summary>How the scores are computed</summary>
+    <p>Each rating is rescaled to 0 to 1, moved slightly away from the bounds with the correction by Smithson and Verkuilen (2006), and logit transformed. The app then fits a linear mixed model with crossed random intercepts for participant, item and design, estimated with REML, following the designometric approach of Schmettow (2021):</p>
+    <p><code>logit(rating) ~ 1 + source + (1 | participant) + (1 | item) + (1 | design)</code></p>
+    <p>The model is fitted three times: on all 25 items (overall), on the 17 EP items and on the 8 IP items. A design's score is the intercept plus its design effect, transformed back to 0 to 100. The model pools information across people and items, so designs with incomplete answers are not biased the way plain averages are, and designs with few ratings are pulled towards the mean.</p>
+    <p>The 95% intervals are the estimate plus and minus 1.96 standard errors on the logit scale, from the prediction error variance of intercept plus design effect. The source term is only added when a source column with more than one value is chosen; scores are then reported at the average over sources. Estimates match <code>lme4::lmer</code> with <code>REML = TRUE</code>.</p>
+    <p>References: Catar et al., CaP questionnaire (under review). Schmettow, M. (2021). <i>New statistics for design researchers</i>. Springer. Smithson, M., &amp; Verkuilen, J. (2006). A better lemon squeezer? <i>Psychological Methods, 11</i>(1), 54 to 71.</p>
+  </details>
+</section>
+</main>
+
+<nav class="actbar" id="actbar"><div class="in">
+  <button class="b g" id="back">Back</button>
+  <span class="hint" id="hint"></span>
+  <button class="b" id="next">Next</button>
+</div></nav>
 <div class="toast" id="toast" role="status"></div>
-<p class="band note" style="padding-top:0"><span class="wrap" style="display:block">Works offline once installed. Version 1.0 (25-item CaP scale).</span></p>
 
 <script>
 // CaP scoring core: CSV parsing, data reshaping and a REML linear mixed model
@@ -366,7 +469,18 @@ const CAP = (() => {
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let parsed = null, fileName = '', res = null, rankBy = 'overall', hover = null;
+const VIEWS = ['start', 'data', 'check', 'results'];
+let parsed = null, fileName = '', isSample = false, prep = null, res = null, rankBy = 'overall', hover = null, view = 'start';
+
+// logo + hero art
+const mark = (s, cx, cy) => { const r = 21 * s, dx = 10.5 * s, dy = 6.5 * s, g = 2.6 * s, ax = cx - dx, ay = cy + dy, bx = cx + dx, by = cy - dy, id = 'c' + Math.round(s * 100);
+  return `<defs><clipPath id="${id}a"><circle cx="${ax}" cy="${ay}" r="${r}"/></clipPath><clipPath id="${id}b"><circle cx="${bx}" cy="${by}" r="${r}"/></clipPath></defs>
+  <circle cx="${ax}" cy="${ay}" r="${r}" fill="#8fa3b8"/><circle cx="${bx}" cy="${by}" r="${r}" fill="#eef1f4" stroke="#101418" stroke-width="${g}"/>
+  <circle cx="${bx}" cy="${by}" r="${r - g / 2}" fill="#ffd84a" clip-path="url(#${id}a)"/><circle cx="${ax}" cy="${ay}" r="${r}" fill="none" stroke="#101418" stroke-width="${g}" clip-path="url(#${id}b)"/>
+  <circle cx="${cx}" cy="${cy}" r="${3.4 * s}" fill="#101418"/>`; };
+$('logo').innerHTML = `<rect width="100" height="100" rx="23" fill="#101418"/>` + mark(1, 50, 50);
+$('art').innerHTML = `<rect x="10" y="10" width="380" height="380" rx="88" fill="#101418"/>` + mark(4, 200, 200) +
+  `<text x="96" y="352" font-size="22" font-weight="800" fill="#8fa3b8" font-family="Manrope,sans-serif">EP</text><text x="276" y="74" font-size="22" font-weight="800" fill="#eef1f4" font-family="Manrope,sans-serif">IP</text>`;
 
 function sampleCSV() {
   let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -385,6 +499,38 @@ function sampleCSV() {
   return lines.join('\n');
 }
 
+// ---------- navigation ----------
+function canGo(v) { return v === 'start' || v === 'data' || (v === 'check' && parsed) || (v === 'results' && res); }
+function show(v, push = true) {
+  if (!canGo(v)) v = parsed ? 'check' : 'data';
+  if (v === 'start' && !push) {}
+  view = v;
+  VIEWS.forEach(x => $('v-' + x).classList.toggle('on', x === v));
+  const i = VIEWS.indexOf(v);
+  document.querySelectorAll('#steps button').forEach((b, k) => {
+    b.classList.toggle('on', k === i); b.classList.toggle('done', k < i && canGo(VIEWS[k]));
+    b.disabled = !canGo(VIEWS[k]); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+  const bar = $('actbar'); bar.hidden = v === 'start';
+  $('back').textContent = 'Back';
+  if (v === 'data') { $('next').textContent = 'Next'; $('next').disabled = !parsed; $('hint').textContent = parsed ? 'File loaded' : 'Load a file to continue'; }
+  if (v === 'check') { $('next').textContent = 'Calculate scores'; $('next').disabled = !prep || !!prep.error; $('hint').textContent = prep && prep.error ? 'Fix the issue above to continue' : 'Everything looks ready'; }
+  if (v === 'results') { $('next').textContent = 'New file'; $('next').disabled = false; $('hint').textContent = ''; requestAnimationFrame(draw); }
+  if (push && location.hash !== '#' + v) history.pushState(null, '', '#' + v);
+  window.scrollTo({top: 0, behavior: 'instant' in window ? 'instant' : 'auto'});
+}
+window.addEventListener('popstate', () => show((location.hash || '#start').slice(1), false));
+document.querySelectorAll('#steps button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
+$('back').addEventListener('click', () => show(VIEWS[Math.max(0, VIEWS.indexOf(view) - 1)]));
+$('next').addEventListener('click', () => {
+  if (view === 'data') show('check');
+  else if (view === 'check') compute();
+  else if (view === 'results') show('data');
+});
+$('go').addEventListener('click', () => show('data'));
+const useSample = () => { load(sampleCSV(), 'Sample data (simulated)', true); show('check'); };
+$('trysample').addEventListener('click', useSample); $('trysample2').addEventListener('click', useSample);
+
+// ---------- loading ----------
 function fillSelects() {
   const h = parsed.header, g = CAP.guess(h);
   const opts = (sel, val, optional) => { $(sel).innerHTML = (optional ? '<option value="">None</option>' : '') + h.map(c => `<option${c === val ? ' selected' : ''}>${esc(c)}</option>`).join(''); };
@@ -395,51 +541,71 @@ function fillSelects() {
   syncFmt();
 }
 function syncFmt() { document.querySelectorAll('.lg').forEach(e => e.style.display = $('fmt').value === 'long' ? '' : 'none'); }
-function syncScale() {
-  const v = $('sc').value; document.querySelectorAll('.cus').forEach(e => e.style.display = v === 'custom' ? '' : 'none');
-  if (v !== 'custom') { const [a, b] = v.split(','); $('lo').value = a; $('hi').value = b; }
+function syncScale() { const v = $('sc').value; document.querySelectorAll('.cus').forEach(e => e.style.display = v === 'custom' ? '' : 'none');
+  if (v !== 'custom') { const [a, b] = v.split(','); $('lo').value = a; $('hi').value = b; } }
+function guessScale() {
+  const cols = $('fmt').value === 'wide' ? parsed.header.filter(h => CAP.normItem(h)) : [$('cr').value];
+  let mx = 0; for (const r of parsed.rows) for (const h of cols) { const v = parseFloat(String(r[parsed.header.indexOf(h)] ?? '').replace(',', '.')); if (v > mx) mx = v; }
+  $('sc').value = mx > 0 && mx <= 5 ? '1,5' : mx > 5 && mx <= 7 ? '1,7' : '0,100'; syncScale();
 }
-
-function load(text, name, isSample) {
-  parsed = CAP.parseCSV(text); fileName = name; parsed.sample = !!isSample;
-  fillSelects();
-  const it = $('fmt').value === 'wide' ? parsed.header.filter(h => CAP.normItem(h)) : [$('cr').value];
-  if (!isSample && it.length && $('sc').value === '0,100') {
-    let mx = 0; for (const r of parsed.rows) for (const h of it) { const v = parseFloat(String(r[parsed.header.indexOf(h)]).replace(',', '.')); if (v > mx) mx = v; }
-    if (mx > 0 && mx <= 7) { $('sc').value = mx <= 5 ? '1,5' : '1,7'; syncScale(); }
-  }
-  run();
+function load(text, name, sample) {
+  $('loaderr').textContent = '';
+  const p = CAP.parseCSV(text);
+  if (!p.header.length || !p.rows.length) { $('loaderr').textContent = 'This file looks empty. Choose a CSV with a header row and ratings.'; return false; }
+  parsed = p; fileName = name; isSample = sample; res = null;
+  fillSelects(); guessScale(); check();
+  return true;
 }
-
-function run() {
-  if (!parsed) return;
+function check() {
   const lo = +$('lo').value, hi = +$('hi').value;
   const map = {format: $('fmt').value, participant: $('cp').value, condition: $('cc').value, source: $('cs').value, item: $('ci').value, rating: $('cr').value};
-  document.querySelector('main').classList.add('busy');
-  setTimeout(() => {
-    const w = [];
-    try {
-      if (!(hi > lo)) throw new Error('The scale maximum has to be larger than the minimum.');
-      const {obs, skipped} = CAP.toLong(parsed, map, lo, hi);
-      if (obs.length < 20) throw new Error('Too few usable ratings found. Check the column choices and the response scale below.');
-      const nc = new Set(obs.map(o => o.c)).size;
-      if (nc < 2) throw new Error('At least two conditions are needed to compare scores.');
-      res = CAP.scoreAll(obs); res.obs = obs;
-      if (skipped.outOfRange) w.push(`${skipped.outOfRange} values outside ${lo} to ${hi} were treated as missing.`);
-      if (skipped.dropped.size) w.push(`Ignored: ${[...skipped.dropped].join(', ')} (not in the 25-item scale).`);
-      const miss = CAP.ALL.filter(i => !obs.some(o => o.i === i));
-      if (miss.length) w.push(`No ratings found for ${miss.join(', ')}.`);
-      if (map.source && map.format) { const ns = new Set(obs.map(o => o.s)).size; if (ns > 1) w.push(`Adjusted for ${ns} data sources.`); }
-      const np = new Set(obs.map(o => o.p)).size;
-      $('status').innerHTML = `${parsed.sample ? '<b>Sample data (simulated).</b> Load your own CSV or drop it here.' : `<b>${esc(fileName)}</b>`} <span class="note">${obs.length} ratings, ${np} participants, ${nc} conditions.</span>`;
-    } catch (e) { res = null; w.unshift(e.message);
-      $('status').innerHTML = `<b>${esc(fileName)}</b>`; }
-    $('warn').textContent = w.join(' ');
-    document.querySelector('main').classList.remove('busy');
-    draw(); table();
-  }, 20);
+  prep = {map, lo, hi}; res = null;
+  const notes = [];
+  try {
+    if (!(hi > lo)) throw new Error('The scale maximum has to be larger than the minimum.');
+    const {obs, skipped} = CAP.toLong(parsed, map, lo, hi);
+    prep.obs = obs;
+    const np = new Set(obs.map(o => o.p)).size, nc = new Set(obs.map(o => o.c)).size;
+    $('kpis').innerHTML = [[obs.length, 'ratings'], [np, 'participants'], [nc, 'designs'], [new Set(obs.map(o => o.i)).size + ' / 25', 'items']]
+      .map(([b, s]) => `<div class="kpi"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+    const cnt = {}; obs.forEach(o => cnt[o.i] = (cnt[o.i] || 0) + 1);
+    $('chips').innerHTML = CAP.ALL.map(i => `<div class="chip ${i.slice(0, 2).toLowerCase()} ${cnt[i] ? 'has' : ''}">${i}<small>${cnt[i] || 0}</small></div>`).join('');
+    if (skipped.outOfRange) notes.push(`${skipped.outOfRange} values outside ${lo} to ${hi} count as missing. If that is a lot, check the response scale below.`);
+    if (skipped.dropped.size) notes.push(`Skipped ${[...skipped.dropped].join(', ')} (not in the 25-item scale).`);
+    const miss = CAP.ALL.filter(i => !cnt[i]); if (miss.length && miss.length < 25) notes.push(`No ratings for ${miss.join(', ')}.`);
+    if (map.source) { const ns = new Set(obs.map(o => o.s)).size; if (ns > 1) notes.push(`Scores will be adjusted for ${ns} data sources.`); }
+    if (obs.length < 20) throw new Error('Too few usable ratings found. Check the columns and the response scale below.');
+    if (nc < 2) throw new Error('At least two designs are needed to compare scores. Check the design column below.');
+    prep.error = null;
+  } catch (e) { prep.error = e.message; notes.unshift(e.message);
+    if (!prep.obs) { $('kpis').innerHTML = ''; $('chips').innerHTML = ''; } $('mapbox').open = true; }
+  $('fname').textContent = isSample ? 'Sample data (simulated): 36 people rated 3 of 6 designs each.' : fileName;
+  const m = $('checkmsg'); m.textContent = notes.join(' '); m.classList.toggle('err', !!prep.error);
+  if (!prep.error && !notes.length) m.textContent = 'All set. The columns and scale were detected automatically; change them below if something looks off.';
+  if (view === 'check' || view === 'data') show(view, false);
 }
+const readFile = f => { if (!f) return; const r = new FileReader();
+  r.onload = () => { if (load(String(r.result), f.name, false)) show('check'); };
+  r.onerror = () => { $('loaderr').textContent = 'Could not read this file.'; }; r.readAsText(f); };
+$('file').addEventListener('change', e => { readFile(e.target.files[0]); e.target.value = ''; });
+$('drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('drag'); }));
+['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) $('drop').classList.remove('drag'); }));
+document.addEventListener('drop', e => readFile(e.dataTransfer.files[0]));
+['fmt', 'cp', 'cc', 'cs', 'ci', 'cr', 'lo', 'hi'].forEach(id => $(id).addEventListener('change', () => { if (id === 'fmt') { syncFmt(); } check(); }));
+$('sc').addEventListener('change', () => { syncScale(); check(); });
+if ('launchQueue' in window) launchQueue.setConsumer(async q => { if (q.files && q.files[0]) readFile(await q.files[0].getFile()); });
 
+// ---------- results ----------
+function compute() {
+  $('next').disabled = true; $('next').textContent = 'Calculating...';
+  setTimeout(() => {
+    try { res = CAP.scoreAll(prep.obs); if (!res.overall) throw new Error('Not enough ratings to fit the model.'); }
+    catch (e) { res = null; $('checkmsg').textContent = e.message; $('checkmsg').classList.add('err'); show('check', false); return; }
+    rankBy = 'overall'; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === 'overall'));
+    finding(); table(); show('results');
+  }, 30);
+}
 function rows() {
   if (!res || !res.overall) return [];
   const by = k => new Map((res[k]?.scores || []).map(s => [s.condition, s]));
@@ -447,129 +613,108 @@ function rows() {
   return res.overall.scores.map(o => ({c: o.condition, overall: o, ep: E.get(o.condition), ip: I.get(o.condition)}));
 }
 const f1 = v => v == null ? '' : v.toFixed(1);
-
+const NAMES = {overall: 'overall', ep: 'on external plausibility (EP)', ip: 'on internal plausibility (IP)'};
+function finding() {
+  const r = rows().filter(x => x[rankBy]).sort((a, b) => b[rankBy].score - a[rankBy].score);
+  if (!r.length) return;
+  const t = r[0][rankBy], s = r[1] && r[1][rankBy];
+  $('rtitle').textContent = `${r[0].c} scores highest ${NAMES[rankBy]}`;
+  let txt = `${esc(r[0].c)} reaches ${f1(t.score)} out of 100 (95% interval ${f1(t.lo)} to ${f1(t.hi)}), based on ${t.raters} raters.`;
+  if (s) txt += s.hi >= t.lo ? ` Its interval overlaps with ${esc(r[1].c)} (${f1(s.score)}, ${f1(s.lo)} to ${f1(s.hi)}).` : ` Its interval does not overlap with the next design, ${esc(r[1].c)} (${f1(s.score)}, ${f1(s.lo)} to ${f1(s.hi)}).`;
+  $('finding').innerHTML = `<div class="big"><b>${f1(t.score)}</b><span>${rankBy === 'overall' ? 'Overall' : rankBy.toUpperCase()} score</span></div><p style="margin:0">${txt} ${rows().length} designs scored ${isSample ? 'from simulated sample data' : 'from ' + esc(fileName)}.</p>`;
+}
 function table() {
   const r = rows().filter(x => x[rankBy]).sort((a, b) => b[rankBy].score - a[rankBy].score);
-  if (!r.length) { $('tbl').innerHTML = '<tr><td class="note">No scores yet.</td></tr>'; return; }
-  const cell = (s, k) => s ? `<td class="n">${k === rankBy ? '<span class="sc">' : ''}${f1(s.score)}${k === rankBy ? '</span>' : ''}<span class="ci">${f1(s.lo)} to ${f1(s.hi)}</span>${k === rankBy ? `<div class="meter"><i style="width:${s.score.toFixed(1)}%"></i></div>` : ''}</td>` : '<td class="n">n/a</td>';
-  $('tbl').innerHTML = `<thead><tr><th>#</th><th>Condition</th><th class="n">Overall</th><th class="n">EP</th><th class="n">IP</th><th class="n hide-s">Raters</th></tr></thead><tbody>` +
-    r.map((x, i) => `<tr data-c="${esc(x.c)}" class="${i === 0 ? 'top' : ''}${x.c === hover ? ' hl' : ''}"><td class="rk">${i + 1}</td><td>${esc(x.c)}</td>${cell(x.overall, 'overall')}${cell(x.ep, 'ep')}${cell(x.ip, 'ip')}<td class="n hide-s">${x.overall.raters}</td></tr>`).join('') + '</tbody>';
+  const cell = (s, k) => s ? `<td class="n"><span class="${k === rankBy ? 'sc' : ''}">${f1(s.score)}</span><span class="ci${k === rankBy ? '' : ' ci2'}">${f1(s.lo)} to ${f1(s.hi)}</span>${k === rankBy ? `<div class="meter"><i style="width:${s.score.toFixed(1)}%"></i></div>` : ''}</td>` : '<td class="n">n/a</td>';
+  $('tbl').innerHTML = `<thead><tr><th>#</th><th>Design</th><th class="n">Overall</th><th class="n">EP</th><th class="n">IP</th><th class="n hide-s">Raters</th></tr></thead><tbody>` +
+    r.map((x, i) => `<tr data-c="${esc(x.c)}" class="${i === 0 ? 'top' : ''}${x.c === hover ? ' hl' : ''}"><td class="pos">${i + 1}</td><td>${esc(x.c)}</td>${cell(x.overall, 'overall')}${cell(x.ep, 'ep')}${cell(x.ip, 'ip')}<td class="n hide-s">${x.overall.raters}</td></tr>`).join('') + '</tbody>';
 }
-
 function draw() {
-  const s = $('plot'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const s = $('plot'), W = s.clientWidth, H = s.clientHeight; if (!W || view !== 'results') return;
   const small = W < 520, m = {l: small ? 36 : 52, r: 14, t: 12, b: small ? 40 : 50};
-  const pw = W - m.l - m.r, ph = H - m.t - m.b;
-  const X = v => m.l + v / 100 * pw, Y = v => m.t + ph - v / 100 * ph;
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, X = v => m.l + v / 100 * pw, Y = v => m.t + ph - v / 100 * ph;
   let g = `<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--line)"/>`;
-  for (const t of [0, 25, 50, 75, 100]) {
-    if (!small || t % 50 === 0) {
-      g += `<text x="${X(t)}" y="${m.t + ph + 18}" text-anchor="middle" font-size="12" fill="var(--mute)">${t}</text>`;
-      g += `<text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${t}</text>`;
-    }
-  }
+  for (const t of [0, 25, 50, 75, 100]) if (!small || t % 50 === 0) {
+    g += `<text x="${X(t)}" y="${m.t + ph + 18}" text-anchor="middle" font-size="12" fill="var(--mute)">${t}</text><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${t}</text>`; }
   g += `<line x1="${X(50)}" x2="${X(50)}" y1="${m.t}" y2="${m.t + ph}" stroke="var(--mute)" stroke-dasharray="4 4" opacity=".6"/><line x1="${m.l}" x2="${m.l + pw}" y1="${Y(50)}" y2="${Y(50)}" stroke="var(--mute)" stroke-dasharray="4 4" opacity=".6"/>`;
-  const q = [[25, 96, 'Low EP, high IP'], [75, 96, 'High EP, high IP'], [25, 3, 'Low EP, low IP'], [75, 3, 'High EP, low IP']];
-  if (!small) for (const [a, b, t] of q) g += `<text x="${X(a)}" y="${Y(b) + 4}" text-anchor="middle" font-size="12" fill="var(--mute)" opacity=".8">${t}</text>`;
-  g += `<text x="${m.l + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">External plausibility (EP)</text>`;
-  g += `<text transform="translate(12 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Internal plausibility (IP)</text>`;
+  if (!small) for (const [a, b, t] of [[25, 96, 'Low EP, high IP'], [75, 96, 'High EP, high IP'], [25, 3, 'Low EP, low IP'], [75, 3, 'High EP, low IP']])
+    g += `<text x="${X(a)}" y="${Y(b) + 4}" text-anchor="middle" font-size="12" fill="var(--mute)" opacity=".8">${t}</text>`;
+  g += `<text x="${m.l + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">External plausibility (EP)</text><text transform="translate(12 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Internal plausibility (IP)</text>`;
   const pts = rows().filter(x => x.ep && x.ip);
   const top = pts.length ? pts.reduce((a, b) => b[rankBy] && (!a[rankBy] || b[rankBy].score > a[rankBy].score) ? b : a) : null;
+  const order = rows().filter(x => x[rankBy]).sort((a, b) => b[rankBy].score - a[rankBy].score).map(x => x.c);
   const placed = pts.map(x => { const cx = X(x.ep.score), cy = Y(x.ip.score); return [cx - 7, cy - 7, cx + 7, cy + 7]; });
   for (const x of pts) {
     const cx = X(x.ep.score), cy = Y(x.ip.score), on = x.c === hover, isTop = x === top;
-    g += `<g data-c="${esc(x.c)}" style="cursor:pointer" opacity="${hover && !on ? .35 : 1}">`;
-    g += `<line x1="${X(x.ep.lo)}" x2="${X(x.ep.hi)}" y1="${cy}" y2="${cy}" stroke="var(--dot)" stroke-width="1.5" opacity=".45"/><line x1="${cx}" x2="${cx}" y1="${Y(x.ip.lo)}" y2="${Y(x.ip.hi)}" stroke="var(--dot)" stroke-width="1.5" opacity=".45"/>`;
-    g += `<circle cx="${cx}" cy="${cy}" r="${on ? 8 : 6.5}" fill="${isTop ? 'var(--y)' : 'var(--dot)'}" stroke="${isTop ? '#101418' : 'var(--bg)'}" stroke-width="2"/>`;
-    const lab = small && x.c.length > 14 ? x.c.slice(0, 13) + '.' : x.c, lw = lab.length * 7 + 4;
-    let lx = cx + 10, ly = cy - 8, anchor = 'start';
-    if (lx + lw > m.l + pw) { lx = cx - 10; anchor = 'end'; }
+    g += `<g data-c="${esc(x.c)}" style="cursor:pointer" opacity="${hover && !on ? .35 : 1}"><line x1="${X(x.ep.lo)}" x2="${X(x.ep.hi)}" y1="${cy}" y2="${cy}" stroke="var(--dot)" stroke-width="1.5" opacity=".45"/><line x1="${cx}" x2="${cx}" y1="${Y(x.ip.lo)}" y2="${Y(x.ip.hi)}" stroke="var(--dot)" stroke-width="1.5" opacity=".45"/><circle cx="${cx}" cy="${cy}" r="${on ? 8 : 6.5}" fill="${isTop ? 'var(--y)' : 'var(--dot)'}" stroke="${isTop ? '#101418' : 'var(--bg)'}" stroke-width="2"/>`;
+    if (small) { const k = order.indexOf(x.c) + 1;
+      g += `<circle cx="${cx}" cy="${cy}" r="10" fill="${isTop ? 'var(--y)' : 'var(--dot)'}" stroke="var(--bg)" stroke-width="2"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${isTop ? '#101418' : 'var(--bg)'}">${k}</text></g>`; continue; }
+    const lab = x.c, lw = lab.length * 7 + 4;
+    let lx = cx + 10, ly = cy - 8, anchor = 'start', ok = false;
     const box = () => anchor === 'start' ? [lx, ly - 11, lx + lw, ly + 3] : [lx - lw, ly - 11, lx, ly + 3];
     const hit = b => placed.some(p => !(b[2] < p[0] || b[0] > p[2] || b[3] < p[1] || b[1] > p[3]));
-    let ok = false;
     for (const side of ['start', 'end']) { anchor = side; lx = side === 'start' ? cx + 10 : cx - 10;
       if (side === 'start' ? lx + lw > m.l + pw : lx - lw < m.l) continue;
       for (const dy of [0, 20, -14, 34, -28, 48]) { ly = cy - 8 + dy; if (!hit(box())) { ok = true; break; } }
       if (ok) break; }
     if (!ok) { anchor = cx + 10 + lw > m.l + pw ? 'end' : 'start'; lx = anchor === 'start' ? cx + 10 : cx - 10; ly = cy - 8; }
     placed.push(box());
-    if (Math.abs(ly - (cy - 8)) > 1) { const bx = box(), tx = (bx[0] + bx[2]) / 2, ty = ly < cy ? bx[3] + 1 : bx[1] - 1;
-      g += `<line x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}" stroke="var(--mute)" stroke-width="1"/>`; }
+    if (Math.abs(ly - (cy - 8)) > 1) { const bx = box(); g += `<line x1="${cx}" y1="${cy}" x2="${(bx[0] + bx[2]) / 2}" y2="${ly < cy ? bx[3] + 1 : bx[1] - 1}" stroke="var(--mute)" stroke-width="1"/>`; }
     g += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="12.5" font-weight="${on || isTop ? 700 : 600}" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(lab)}</text></g>`;
   }
-  if (!pts.length) g += `<text x="${m.l + pw / 2}" y="${m.t + ph / 2}" text-anchor="middle" fill="var(--mute)">Load data to see the design space</text>`;
   s.innerHTML = g;
 }
 const ro = new ResizeObserver(draw); ro.observe($('fig'));
-
 function setHover(c) { if (hover === c) return; hover = c; draw(); table(); }
 $('plot').addEventListener('pointerover', e => { const g = e.target.closest('g[data-c]'); setHover(g ? g.dataset.c : null); });
 $('plot').addEventListener('pointerleave', () => setHover(null));
 $('tbl').addEventListener('pointerover', e => { const t = e.target.closest('tr[data-c]'); setHover(t ? t.dataset.c : null); });
 $('tbl').addEventListener('pointerleave', () => setHover(null));
-
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-  rankBy = b.dataset.k; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); table(); draw(); }));
+  rankBy = b.dataset.k; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); finding(); table(); draw(); }));
 
+// ---------- export ----------
 function resultsCSV() {
   const q = v => /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-  const head = ['condition','raters','overall','overall_lo','overall_hi','ep','ep_lo','ep_hi','ip','ip_lo','ip_hi'];
-  const r = rows().sort((a, b) => b.overall.score - a.overall.score);
   const v = s => s ? [s.score, s.lo, s.hi].map(n => n.toFixed(2)) : ['', '', ''];
-  return [head.join(','), ...r.map(x => [q(x.c), x.overall.raters, ...v(x.overall), ...v(x.ep), ...v(x.ip)].join(','))].join('\n');
+  return [['design','raters','overall','overall_lo','overall_hi','ep','ep_lo','ep_hi','ip','ip_lo','ip_hi'].join(','),
+    ...rows().sort((a, b) => b.overall.score - a.overall.score).map(x => [q(x.c), x.overall.raters, ...v(x.overall), ...v(x.ep), ...v(x.ip)].join(','))].join('\n');
 }
-function templateCSV() {
-  const h = ['participant', 'condition', ...CAP.ALL];
-  return [h.join(','), ['P01', 'Prototype A', ...CAP.ALL.map(() => '')].join(','), ['P01', 'Prototype B', ...CAP.ALL.map(() => '')].join(',')].join('\n');
-}
+const templateCSV = () => { const h = ['participant', 'condition', ...CAP.ALL]; return [h.join(','), ['P01', 'Prototype A', ...CAP.ALL.map(() => '')].join(','), ['P01', 'Prototype B', ...CAP.ALL.map(() => '')].join(',')].join('\n'); };
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2400); }
 async function save(filename, data) {
-  const type = filename.endsWith('.svg') ? 'image/svg+xml' : 'text/csv';
-  const blob = new Blob([data], {type});
-  const mobile = matchMedia('(pointer:coarse)').matches;
-  try {
-    const file = new File([blob], filename, {type});
-    if (mobile && navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: filename}); return; }
+  const type = filename.endsWith('.svg') ? 'image/svg+xml' : 'text/csv', blob = new Blob([data], {type});
+  try { const file = new File([blob], filename, {type});
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: filename}); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function plotSVG() {
-  const s = $('plot'), cs = getComputedStyle(document.documentElement);
-  let t = s.innerHTML;
+  const s = $('plot'), cs = getComputedStyle(document.documentElement); let t = s.innerHTML;
   for (const v of ['--line', '--mute', '--ink', '--dot', '--bg', '--y']) t = t.split(`var(${v})`).join(cs.getPropertyValue(v).trim() || '#101418');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${s.clientWidth}" height="${s.clientHeight}" font-family="Manrope, Arial, sans-serif"><rect width="100%" height="100%" fill="#ffffff"/>${t}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${s.clientWidth}" height="${s.clientHeight}" font-family="Manrope, Arial, sans-serif"><rect width="100%" height="100%" fill="${cs.getPropertyValue('--bg').trim() || '#fff'}"/>${t}</svg>`;
 }
 $('dlcsv').addEventListener('click', () => res && save('cap_scores.csv', resultsCSV()));
 $('dlsvg').addEventListener('click', () => res && save('cap_design_space.svg', plotSVG()));
 $('tpl').addEventListener('click', () => save('cap_template.csv', templateCSV()));
-$('copy').addEventListener('click', async () => { if (!res) return;
-  try { await navigator.clipboard.writeText(resultsCSV()); toast('Results copied as CSV'); } catch { toast('Copy was blocked by the browser.'); } });
+$('copy').addEventListener('click', async () => { if (!res) return; try { await navigator.clipboard.writeText(resultsCSV()); toast('Scores copied as CSV'); } catch { toast('Copy was blocked by the browser.'); } });
 
-$('pick').addEventListener('click', () => $('file').click());
-$('sample').addEventListener('click', () => load(sampleCSV(), 'sample', true));
-const readFile = f => { if (!f) return; const r = new FileReader(); r.onload = () => load(String(r.result), f.name, false); r.readAsText(f); };
-$('file').addEventListener('change', e => { readFile(e.target.files[0]); e.target.value = ''; });
-const drop = $('drop');
-['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
-['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) drop.classList.remove('drag'); }));
-document.addEventListener('drop', e => readFile(e.dataTransfer.files[0]));
-['fmt', 'cp', 'cc', 'cs', 'ci', 'cr', 'lo', 'hi'].forEach(id => $(id).addEventListener('change', () => { if (id === 'fmt') syncFmt(); run(); }));
-$('sc').addEventListener('change', () => { syncScale(); run(); });
-
+// ---------- install ----------
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let deferred = null;
 if (!standalone) {
-  if (ios) { $('inst').hidden = false; $('insthint').textContent = 'To install on iPhone or iPad: tap Share, then Add to Home Screen.'; }
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('inst').hidden = false; $('instbtn').hidden = false; $('insthint').textContent = 'Use it like a normal app, also offline.'; });
+  if (ios) { $('inst').hidden = false; $('insthint').textContent = 'Install on iPhone or iPad: tap Share, then Add to Home Screen.'; }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('inst').hidden = false; $('instbtn').hidden = false; $('insthint').textContent = 'Works offline once installed.'; });
   $('instbtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('inst').hidden = true; });
   window.addEventListener('appinstalled', () => { $('inst').hidden = true; toast('CaP scorer installed'); });
 }
-if ('launchQueue' in window) launchQueue.setConsumer(async q => { if (q.files && q.files[0]) readFile(await q.files[0].getFile()); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
 syncScale();
-load(sampleCSV(), 'sample', true);
+history.replaceState(null, '', '#start');
+show('start', false);
 }
 </script>
 </body>
