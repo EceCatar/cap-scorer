@@ -558,6 +558,17 @@ function load(text, name, sample) {
   fillSelects(); guessScale(); check();
   return true;
 }
+function coverage(obs) {
+  if (!obs.length) return '';
+  const byP = new Map(), byC = new Map();
+  for (const o of obs) { (byP.get(o.p) || byP.set(o.p, new Set()).get(o.p)).add(o.c); (byC.get(o.c) || byC.set(o.c, new Set()).get(o.c)).add(o.p); }
+  const nC = byC.size, per = [...byP.values()].map(s => s.size), rat = [...byC.values()].map(s => s.size);
+  const mn = Math.min(...per), mx = Math.max(...per), avg = per.reduce((a, b) => a + b, 0) / per.length;
+  const rmn = Math.min(...rat), rmx = Math.max(...rat);
+  const a = mn === mx ? `Each person rated ${mn} of ${nC} designs` : `People rated ${mn} to ${mx} of ${nC} designs (${avg.toFixed(1)} on average)`;
+  const b = rmn === rmx ? `each design was rated by ${rmn} people` : `each design was rated by ${rmn} to ${rmx} people`;
+  return `${a}, and ${b}.`;
+}
 function check() {
   const lo = +$('lo').value, hi = +$('hi').value;
   const map = {format: $('fmt').value, participant: $('cp').value, condition: $('cc').value, source: $('cs').value, item: $('ci').value, rating: $('cr').value};
@@ -594,7 +605,7 @@ function check() {
     prep.error = null;
   } catch (e) { prep.error = e.message; notes.length = 0; notes.push(e.message);
     if (!prep.obs || !prep.obs.length) { $('kpis').innerHTML = ''; $('chips-ep').innerHTML = ''; $('chips-ip').innerHTML = ''; $('chipnote').textContent = ''; } $('mapbox').open = true; }
-  $('fname').textContent = isSample ? 'Sample data (simulated): 36 people rated 3 of 6 designs each.' : fileName;
+  $('fname').textContent = (isSample ? 'Sample data (simulated). ' : fileName + '. ') + coverage(prep.obs || []);
   const m = $('checkmsg'); m.textContent = notes.join(' '); m.classList.toggle('err', !!prep.error);
   if (!prep.error && !notes.length) m.textContent = 'All set. The columns and scale were detected automatically; change them below if something looks off.';
   if (view === 'check' || view === 'data') show(view, false);
