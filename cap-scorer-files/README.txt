@@ -1,18 +1,13 @@
-CaP plausibility scorer (installable web app, version 1.0, 25-item CaP scale)
+CaP scorer (25-item version)
 
-This folder is the whole app. It needs to be on a public https address once,
-then anyone can install it from there:
-  iPhone / iPad: open the link in Safari, tap Share, then Add to Home Screen
-  Android: open the link in Chrome, tap Install app (or menu > Install app)
-  Mac / Windows: open the link in Chrome or Edge, click Install app on the page
-                 or the install icon in the address bar
-  Mac Safari: File > Add to Dock
+Web app for scoring CaP questionnaire data. Runs in the browser, can be
+installed on phone or laptop (Share > Add to Home Screen on iPhone,
+Install app in Chrome/Edge).
 
-Hosting: this repo is published with GitHub Pages.
-  Netlify Drop: go to app.netlify.com/drop, drag this folder onto the page,
-                then sign up or log in to claim the site, otherwise it is deleted.
-  GitHub Pages: create a public repository, upload all files in this folder,
-                then Settings > Pages > Deploy from branch (main, root).
+Live: https://ececatar.github.io/cap-scorer/
 
-After an update, raise the version name in sw.js (cap-scorer-v1 to v2) so
-installed copies pick up the new files.
+Model: logit(rating) ~ 1 + source + (1 | participant) + (1 | item) + (1 | design),
+REML, same as the R scoring script. Results match lme4::lmer.
+
+When updating: change the cache name in sw.js (cap-scorer-v6 -> v7),
+otherwise installed versions keep the old files.
