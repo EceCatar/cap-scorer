@@ -14,11 +14,6 @@
 <meta name="apple-mobile-web-app-title" content="CaP scorer">
 <title>CaP scorer</title>
 <style>
-/* VOICE: calm lab instrument for designers, one clear task per screen.
-   IDEA: a guided scoring session, start, data, check, results, like filling a scoring sheet in order.
-   PICTURE: the C gauge logo (CaP) on the start screen; the design space plot on results.
-   COLOUR and TYPE: white, navy #12224a, sky #cfe4ff from the logo, bright blue #3d7bff for the top result. Manrope.
-   LAYOUT: top bar with logo and stepper, one centred step at a time, sticky action bar at the bottom on phones. */
 @font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(manrope-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(manrope-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(manrope-latin-700-normal.woff2) format('woff2')}
@@ -135,42 +130,40 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
 </div></header>
 
 <main>
-<!-- 1 START -->
 <section class="view" id="v-start">
   <div class="hero">
     <div>
-      <h1>How plausible does your design feel?</h1>
-      <p class="lede">The CaP questionnaire measures how plausible people find a game, simulator or prototype. This app turns your CaP ratings into scores you can compare.</p>
+      <h1>CaP scorer</h1>
+      <p class="lede">Scores for the CaP questionnaire (Congruence and Plausibility). Load the ratings of a study and you get EP, IP and overall scores per design.</p>
       <ul class="facts">
-        <li><i>1</i><div><b>Load your ratings.</b> A CSV from your survey tool, one row per person and design.</div></li>
-        <li><i>2</i><div><b>Check what was found.</b> Items, participants, designs and the response scale.</div></li>
-        <li><i>3</i><div><b>Get your scores.</b> External (EP), internal (IP) and overall plausibility, with 95% intervals and a design space map.</div></li>
+        <li><i>1</i><div>Load a CSV with the ratings, one row per person and design.</div></li>
+        <li><i>2</i><div>Check the items, participants, designs and response scale.</div></li>
+        <li><i>3</i><div>Scores for EP, IP and overall plausibility with 95% intervals, plus an EP x IP plot.</div></li>
       </ul>
       <div class="row">
-        <button class="b" id="go">Score my data</button>
-        <button class="b g" id="trysample">Try with sample data</button>
+        <button class="b" id="go">Start</button>
+        <button class="b g" id="trysample">Sample data</button>
       </div>
-      <p class="note" style="margin-top:14px">Your data stays on your device. Nothing is uploaded.</p>
+      <p class="note" style="margin-top:14px">Runs in the browser, the data is not uploaded anywhere.</p>
       <div class="inst" id="inst" hidden><button class="b g" id="instbtn" hidden>Install app</button><span id="insthint"></span></div>
     </div>
     <svg class="art" id="art" viewBox="0 0 100 100" role="img" aria-label="CaP scorer logo"></svg>
   </div>
 </section>
 
-<!-- 2 DATA -->
 <section class="view" id="v-data">
   <h2>Load your ratings</h2>
   <p class="lede">Use a CSV file with the CaP item columns. Exports from Qualtrics, LimeSurvey, Google Forms or Excel work.</p>
   <label class="drop" id="drop" tabindex="0">
     <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="10" y="6" width="36" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M28 34V18m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <strong>Drop your CSV here</strong>
-    <span class="note">or tap to choose a file</span>
+    <strong>CSV file</strong>
+    <span class="note">drag it here or click to choose</span>
     <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
   </label>
   <div class="msg err" id="loaderr"></div>
   <div class="two">
     <div class="card">
-      <h3>Wide layout (most common)</h3>
+      <h3>Wide layout</h3>
       <p class="note">One row per participant and design, one column per item.</p>
       <div class="scrollx"><table class="mini"><tr><th>participant</th><th>condition</th><th>EP01</th><th>EP02</th><th>...</th><th>IP26</th></tr><tr><td>P01</td><td>Prototype A</td><td>72</td><td>65</td><td>...</td><td>80</td></tr><tr><td>P01</td><td>Prototype B</td><td>40</td><td></td><td>...</td><td>55</td></tr></table></div>
     </div>
@@ -182,17 +175,16 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
   </div>
   <div class="row" style="margin-top:18px"><button class="b g" id="tpl">Download template CSV</button><button class="b g" id="trysample2">Use sample data instead</button></div>
   <details style="margin-top:22px">
-    <summary>Tips for preparing the file</summary>
+    <summary>Notes on the file</summary>
     <ul>
       <li>Item columns: EP01 to EP17, IP18 and IP20 to IP26. Spellings like EP1 or ep_01 work too. IP19 is not part of the 25-item scale and is skipped.</li>
       <li>People do not have to answer every item or rate every design. Leave skipped or "not applicable" answers empty.</li>
       <li>Keep the same participant ID when one person rated several designs.</li>
-      <li>Merging two studies whose IDs both start at 1? Add a column such as <code>source</code> so IDs stay apart.</li>
+      <li>If two studies are combined, add a column like <code>source</code>, otherwise the same ID in both studies is counted as one person.</li>
     </ul>
   </details>
 </section>
 
-<!-- 3 CHECK -->
 <section class="view" id="v-check">
   <h2>Check your data</h2>
   <p class="lede" id="fname"></p>
@@ -220,7 +212,6 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
   </details>
 </section>
 
-<!-- 4 RESULTS -->
 <section class="view" id="v-results">
   <h2 id="rtitle">Results</h2>
   <div class="finding" id="finding"></div>
@@ -346,7 +337,7 @@ const CAP = (() => {
     return {obs, skipped: sk};
   }
 
-  // ---------- linear algebra ----------
+  // linear algebra
   function chol(A, n) { // in place lower Cholesky of n x n (row-major Float64Array); returns logdet or NaN
     let ld = 0;
     for (let j = 0; j < n; j++) {
@@ -416,7 +407,7 @@ const CAP = (() => {
       return (n - p) * (1 + Math.log(Math.max(r, 1e-300) / (n - p))) + ldD + ld;
     };
     let t = nelderMead(crit, groups.map(() => Math.log(0.5)));
-    t = nelderMead(crit, t); // restart for safety
+    t = nelderMead(crit, t); // second run
     const {M} = build(t); chol(M, d);
     const sol = cholSolve(M, d, rhs); let r = yy; for (let i = 0; i < d; i++) r -= sol[i] * rhs[i];
     const s2 = r / (n - p);
@@ -477,7 +468,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const VIEWS = ['start', 'data', 'check', 'results'];
 let parsed = null, fileName = '', isSample = false, prep = null, res = null, rankBy = 'overall', hover = null, view = 'start';
 
-// logo + hero art: a big C that fills like a score gauge, with aP inside
+// logo
 const MARK = `<path d="M76.05 28.15 A34.00 34.00 0 1 0 76.05 71.85" fill="none" stroke="#a9cbf5" stroke-width="9.00" stroke-linecap="round"/><path d="M28.15 23.95 A34.00 34.00 0 1 0 76.05 71.85" fill="none" stroke="#12224a" stroke-width="9.00" stroke-linecap="round"/><circle cx="76.05" cy="28.15" r="5.00" fill="#12224a"/><text x="53.00" y="59.00" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="25.00" letter-spacing="-0.5" fill="#12224a">aP</text>`;
 $('logo').innerHTML = `<rect width="100" height="100" rx="23" fill="#cfe4ff"/>` + MARK;
 $('art').setAttribute('viewBox', '0 0 100 100');
@@ -500,7 +491,7 @@ function sampleCSV() {
   return lines.join('\n');
 }
 
-// ---------- navigation ----------
+// navigation
 function canGo(v) { return v === 'start' || v === 'data' || (v === 'check' && parsed) || (v === 'results' && res); }
 function show(v, push = true) {
   if (!canGo(v)) v = parsed ? 'check' : 'data';
@@ -514,7 +505,7 @@ function show(v, push = true) {
   const bar = $('actbar'); bar.hidden = v === 'start';
   $('back').textContent = 'Back';
   if (v === 'data') { $('next').textContent = 'Next'; $('next').disabled = !parsed; $('hint').textContent = parsed ? 'File loaded' : 'Load a file to continue'; }
-  if (v === 'check') { $('next').textContent = 'Calculate scores'; $('next').disabled = !prep || !!prep.error; $('hint').textContent = prep && prep.error ? 'Fix the issue above to continue' : 'Everything looks ready'; }
+  if (v === 'check') { $('next').textContent = 'Calculate scores'; $('next').disabled = !prep || !!prep.error; $('hint').textContent = prep && prep.error ? 'Fix the issue above to continue' : 'Ready'; }
   if (v === 'results') { $('next').textContent = 'New file'; $('next').disabled = false; $('hint').textContent = ''; requestAnimationFrame(draw); }
   if (push && location.hash !== '#' + v) history.pushState(null, '', '#' + v);
   window.scrollTo({top: 0, behavior: 'instant' in window ? 'instant' : 'auto'});
@@ -531,7 +522,7 @@ $('go').addEventListener('click', () => show('data'));
 const useSample = () => { load(sampleCSV(), 'Sample data (simulated)', true); show('check'); };
 $('trysample').addEventListener('click', useSample); $('trysample2').addEventListener('click', useSample);
 
-// ---------- loading ----------
+// loading
 function fillSelects() {
   const h = parsed.header, g = CAP.guess(h);
   const meta = h.filter(c => !CAP.normItem(c)), list = meta.length ? meta : h;
@@ -553,7 +544,7 @@ function guessScale() {
 function load(text, name, sample) {
   $('loaderr').textContent = '';
   const p = CAP.parseCSV(text);
-  if (!p.header.length || !p.rows.length) { $('loaderr').textContent = 'This file looks empty. Choose a CSV with a header row and ratings.'; return false; }
+  if (!p.header.length || !p.rows.length) { $('loaderr').textContent = 'The file is empty or has no header row.'; return false; }
   parsed = p; fileName = name; isSample = sample; res = null;
   fillSelects(); guessScale(); check();
   return true;
@@ -607,7 +598,7 @@ function check() {
     if (!prep.obs || !prep.obs.length) { $('kpis').innerHTML = ''; $('chips-ep').innerHTML = ''; $('chips-ip').innerHTML = ''; $('chipnote').textContent = ''; } $('mapbox').open = true; }
   $('fname').textContent = (isSample ? 'Sample data (simulated). ' : fileName + '. ') + coverage(prep.obs || []);
   const m = $('checkmsg'); m.textContent = notes.join(' '); m.classList.toggle('err', !!prep.error);
-  if (!prep.error && !notes.length) m.textContent = 'All set. The columns and scale were detected automatically; change them below if something looks off.';
+  if (!prep.error && !notes.length) m.textContent = 'Columns and scale were detected automatically. You can change them below.';
   if (view === 'check' || view === 'data') show(view, false);
 }
 const readFile = f => { if (!f) return; const r = new FileReader();
@@ -622,7 +613,7 @@ document.addEventListener('drop', e => readFile(e.dataTransfer.files[0]));
 $('sc').addEventListener('change', () => { syncScale(); check(); });
 if ('launchQueue' in window) launchQueue.setConsumer(async q => { if (q.files && q.files[0]) readFile(await q.files[0].getFile()); });
 
-// ---------- results ----------
+// results
 function compute() {
   $('next').disabled = true; $('next').textContent = 'Calculating...';
   setTimeout(() => {
@@ -700,7 +691,7 @@ $('tbl').addEventListener('pointerleave', () => setHover(null));
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   rankBy = b.dataset.k; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); finding(); table(); draw(); }));
 
-// ---------- export ----------
+// export
 function resultsCSV() {
   const q = v => /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   const v = s => s ? [s.score, s.lo, s.hi].map(n => n.toFixed(2)) : ['', '', ''];
@@ -727,13 +718,13 @@ $('dlsvg').addEventListener('click', () => res && save('cap_design_space.svg', p
 $('tpl').addEventListener('click', () => save('cap_template.csv', templateCSV()));
 $('copy').addEventListener('click', async () => { if (!res) return; try { await navigator.clipboard.writeText(resultsCSV()); toast('Scores copied as CSV'); } catch { toast('Copy was blocked by the browser.'); } });
 
-// ---------- install ----------
+// install
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let deferred = null;
 if (!standalone) {
   if (ios) { $('inst').hidden = false; $('insthint').textContent = 'Install on iPhone or iPad: tap Share, then Add to Home Screen.'; }
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('inst').hidden = false; $('instbtn').hidden = false; $('insthint').textContent = 'Works offline once installed.'; });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('inst').hidden = false; $('instbtn').hidden = false; $('insthint').textContent = 'Also works offline after installing.'; });
   $('instbtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('inst').hidden = true; });
   window.addEventListener('appinstalled', () => { $('inst').hidden = true; toast('CaP scorer installed'); });
 }
