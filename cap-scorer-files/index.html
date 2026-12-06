@@ -252,8 +252,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-// CaP scoring core: CSV parsing, data reshaping and a REML linear mixed model
-// with crossed random intercepts (participant, item, condition).
+// scoring: CSV parsing + LMM (REML), crossed random intercepts
 const CAP = (() => {
   const EP = Array.from({length: 17}, (_, i) => 'EP' + String(i + 1).padStart(2, '0'));
   const IP = [18, 20, 21, 22, 23, 24, 25, 26].map(n => 'IP' + n); // IP19 dropped (25-item version)
@@ -295,7 +294,7 @@ const CAP = (() => {
     return +v;
   }
 
-  // Guess the layout and the key columns from the header.
+  // detect layout and columns from header
   function guess(header) {
     const items = header.filter(h => normItem(h));
     const find = re => header.find(h => re.test(h)) || '';
@@ -423,7 +422,7 @@ const CAP = (() => {
 
   const logit = x => Math.log(x / (1 - x)), plogis = x => 1 / (1 + Math.exp(-x));
 
-  // Fit one scale (array of item ids) and return condition scores on 0-100.
+  // fit one scale, condition scores 0-100
   function scoreScale(obs, items) {
     const o = obs.filter(r => items.includes(r.i));
     const N = o.length; if (N < 10) return null;
